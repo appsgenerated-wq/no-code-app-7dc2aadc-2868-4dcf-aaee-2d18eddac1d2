@@ -1,0 +1,66 @@
+name: GrapeNotes
+description: An application for wine enthusiasts to explore grape varieties and log tasting notes.
+
+entities:
+  User:
+    authenticable: true
+    properties:
+      - name
+      - { name: email, type: email }
+      - { name: role, type: choice, options: { values: [admin, sommelier, enthusiast], default: enthusiast } }
+    policies:
+      create:
+        - access: admin
+      read:
+        - { access: restricted, allow: User, condition: self }
+      update:
+        - { access: restricted, allow: User, condition: self }
+      delete:
+        - access: admin
+      signup:
+        - access: public
+
+  GrapeVariety:
+    properties:
+      - { name: title, type: string }
+      - { name: description, type: text }
+      - { name: color, type: choice, options: { values: [Red, White, Rosé], default: Red } }
+      - { name: origin, type: string }
+      - { name: photo, type: image, options: { sizes: { thumbnail: { width: 400, height: 400 } } } }
+    policies:
+      create:
+        - access: admin
+      read:
+        - access: public
+      update:
+        - access: admin
+      delete:
+        - access: admin
+
+  TastingNote:
+    properties:
+      - { name: rating, type: number, options: { min: 1, max: 5 } }
+      - { name: notes, type: text }
+      - { name: aroma, type: string }
+      - { name: taste, type: string }
+    belongsTo:
+      - { name: author, entity: User }
+      - { name: grape, entity: GrapeVariety }
+    policies:
+      create:
+        - { access: restricted, allow: User }
+      read:
+        - access: public
+      update:
+        - { access: restricted, allow: User, condition: self }
+      delete:
+        - { access: restricted, allow: User, condition: self }
+
+
+# Health check endpoint for connection testing
+endpoints:
+  health:
+    path: /api/health
+    method: GET
+    policies: []
+    handler: healthCheck
